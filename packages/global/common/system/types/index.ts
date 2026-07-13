@@ -23,6 +23,20 @@ export type ExternalProviderWorkflowVarType = {
   url?: string;
 };
 
+export type PresentationNavigationType = {
+  chat?: boolean;
+  studio?: boolean;
+  datasets?: boolean;
+  account?: boolean;
+};
+
+export type PresentationConfigType = {
+  logo?: string;
+  primaryColor?: string;
+  showSaas?: boolean;
+  navigation?: PresentationNavigationType;
+};
+
 /* fastgpt main */
 export type FastGPTConfigFileType = {
   feConfigs: FastGPTFeConfigsType;
@@ -95,6 +109,7 @@ export type FastGPTFeConfigsType = {
   systemTitle?: string;
   scripts?: { [key: string]: string }[];
   favicon?: string;
+  presentation?: PresentationConfigType;
 
   sso?: {
     icon?: string;

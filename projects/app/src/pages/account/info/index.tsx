@@ -47,6 +47,7 @@ import { useUploadAvatar } from '@fastgpt/web/common/file/hooks/useUploadAvatar'
 import { getUploadAvatarPresignedUrl } from '@/web/common/file/api';
 import { TeamErrEnum } from '@fastgpt/global/common/error/code/team';
 import { i18nT } from '@fastgpt/global/common/i18n/utils';
+import { shouldShowSaas } from '@/web/common/system/presentation';
 
 const RedeemCouponModal = dynamic(() => import('@/pageComponents/account/info/RedeemCouponModal'), {
   ssr: false
@@ -78,8 +79,10 @@ const ModelPriceModal = dynamic(() =>
 
 const Info = () => {
   const { isPc } = useSystem();
+  const { feConfigs } = useSystemStore();
   const { teamPlanStatus, initUserInfo } = useUserStore();
   const standardPlan = teamPlanStatus?.standard;
+  const showSaas = shouldShowSaas(feConfigs);
   const { isOpen: isOpenContact, onClose: onCloseContact, onOpen: onOpenContact } = useDisclosure();
 
   useMount(() => {
@@ -97,7 +100,7 @@ const Info = () => {
                 <Other onOpenContact={onOpenContact} />
               </Box>
             </Box>
-            {!!standardPlan && (
+            {showSaas && !!standardPlan && (
               <Box ml={'45px'} flex={'1'} maxW={'600px'}>
                 <PlanUsage />
               </Box>
@@ -106,7 +109,7 @@ const Info = () => {
         ) : (
           <>
             <MyInfo onOpenContact={onOpenContact} />
-            {standardPlan && <PlanUsage />}
+            {showSaas && standardPlan && <PlanUsage />}
             <Other onOpenContact={onOpenContact} />
           </>
         )}

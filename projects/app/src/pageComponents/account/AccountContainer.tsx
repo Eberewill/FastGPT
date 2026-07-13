@@ -9,6 +9,7 @@ import SideTabs from '@/components/SideTabs';
 import LightRowTabs from '@fastgpt/web/components/common/Tabs/LightRowTabs';
 import { useTranslation } from 'next-i18next';
 import { useSystem } from '@fastgpt/web/hooks/useSystem';
+import { shouldShowSaas } from '@/web/common/system/presentation';
 
 export enum TabEnum {
   'info' = 'info',
@@ -39,6 +40,7 @@ const AccountContainer = ({
   const { feConfigs, systemVersion } = useSystemStore();
   const router = useRouter();
   const { isPc } = useSystem();
+  const showSaas = shouldShowSaas(feConfigs);
 
   const currentTab = useMemo(() => {
     return router.pathname.split('/').pop() as TabEnum;
@@ -56,7 +58,11 @@ const AccountContainer = ({
             icon: 'support/user/usersLight',
             label: t('account:team'),
             value: TabEnum.team
-          },
+          }
+        ]
+      : []),
+    ...(showSaas && feConfigs?.isPlus
+      ? [
           {
             icon: 'support/usage/usageRecordLight',
             label: t('account:usage_records'),
@@ -64,7 +70,7 @@ const AccountContainer = ({
           }
         ]
       : []),
-    ...(feConfigs?.show_pay && userInfo?.team?.permission.hasManagePer
+    ...(showSaas && feConfigs?.show_pay && userInfo?.team?.permission.hasManagePer
       ? [
           {
             icon: 'support/bill/payRecordLight',
@@ -92,7 +98,7 @@ const AccountContainer = ({
       label: t('account:model_provider'),
       value: TabEnum.model
     },
-    ...(feConfigs?.show_promotion && userInfo?.team?.permission.isOwner
+    ...(showSaas && feConfigs?.show_promotion && userInfo?.team?.permission.isOwner
       ? [
           {
             icon: 'support/account/promotionLight',

@@ -98,15 +98,16 @@ export async function getInitConfig() {
 
 const defaultFeConfigs: FastGPTFeConfigsType = {
   show_emptyChat: true,
-  show_git: true,
+  show_git: appEnv.SHOW_GIT,
   docUrl: 'https://doc.fastgpt.io',
   openAPIDocUrl: 'https://doc.fastgpt.io/openapi/intro',
   submitPluginRequestUrl: 'https://github.com/labring/fastgpt-plugin/issues',
   appTemplateCourse:
     'https://fael3z0zfze.feishu.cn/wiki/CX9wwMGyEi5TL6koiLYcg7U0nWb?fromScene=spaceOverview',
-  systemTitle: 'FastGPT',
-  concatMd:
-    '项目开源地址: [FastGPT GitHub](https://github.com/labring/FastGPT)\n交流群: ![](https://oss.laf.run/otnvvf-imgs/fastgpt-feishu1.png)',
+  systemTitle: appEnv.SYSTEM_NAME,
+  concatMd: appEnv.SHOW_SAAS
+    ? '项目开源地址: [FastGPT GitHub](https://github.com/labring/FastGPT)\n交流群: ![](https://oss.laf.run/otnvvf-imgs/fastgpt-feishu1.png)'
+    : '',
   limit: {
     exportDatasetLimitMinutes: 0,
     websiteSyncLimitMinuted: 0,
@@ -118,7 +119,18 @@ const defaultFeConfigs: FastGPTFeConfigsType = {
     maxFolderDepth: serviceEnv.MAX_FOLDER_DEPTH
   },
   scripts: [],
-  favicon: '/favicon.ico',
+  favicon: appEnv.SYSTEM_FAVICON || '/favicon.ico',
+  presentation: {
+    logo: appEnv.SYSTEM_LOGO || undefined,
+    primaryColor: appEnv.PRIMARY_COLOR,
+    showSaas: appEnv.SHOW_SAAS,
+    navigation: {
+      chat: appEnv.SHOW_NAV_CHAT,
+      studio: appEnv.SHOW_NAV_STUDIO,
+      datasets: appEnv.SHOW_NAV_DATASETS,
+      account: appEnv.SHOW_NAV_ACCOUNT
+    }
+  },
   chineseRedirectUrl: appEnv.CHINESE_IP_REDIRECT_URL,
   uploadFileMaxSize: serviceEnv.UPLOAD_FILE_MAX_SIZE,
   uploadFileMaxAmount: serviceEnv.UPLOAD_FILE_MAX_AMOUNT
@@ -151,6 +163,14 @@ export async function initSystemConfig() {
       limit: {
         ...defaultFeConfigs.limit,
         ...(fastgptConfig.feConfigs?.limit || {})
+      },
+      presentation: {
+        ...defaultFeConfigs.presentation,
+        ...fastgptConfig.feConfigs?.presentation,
+        navigation: {
+          ...defaultFeConfigs.presentation?.navigation,
+          ...fastgptConfig.feConfigs?.presentation?.navigation
+        }
       },
       isPlus: !!licenseData,
       hideChatCopyrightSetting: appEnv.HIDE_CHAT_COPYRIGHT_SETTING,
