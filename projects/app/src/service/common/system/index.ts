@@ -81,7 +81,11 @@ export async function getInitConfig() {
       if (process.env.NODE_ENV === 'development') {
         global.systemVersion = process.env.npm_package_version || '0.0.0';
       } else {
-        const packageJson = json5.parse(await fs.promises.readFile('/app/package.json', 'utf-8'));
+        const packageJson = json5.parse(
+          await fs.promises
+            .readFile('/app/package.json', 'utf-8')
+            .catch(() => fs.promises.readFile(`${process.cwd()}/package.json`, 'utf-8'))
+        );
 
         global.systemVersion = packageJson?.version;
       }
