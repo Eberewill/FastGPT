@@ -13,6 +13,7 @@ import MyTooltip from '@fastgpt/web/components/common/MyTooltip';
 import { getWebReqUrl } from '@fastgpt/web/common/system/utils';
 import MyImage from '@fastgpt/web/components/common/Image/MyImage';
 import { LOGO_ICON } from '@fastgpt/global/common/system/constants';
+import { isPrimaryNavigationVisible } from '@/web/common/system/presentation';
 
 export enum NavbarTypeEnum {
   normal = 'normal',
@@ -47,6 +48,7 @@ const Navbar = ({ unread }: { unread: number }) => {
   const navbarList = useMemo(
     () => [
       {
+        id: 'chat' as const,
         label: t('common:navbar.Chat'),
         icon: 'navbar/chatLight',
         activeIcon: 'navbar/chatFill',
@@ -54,6 +56,7 @@ const Navbar = ({ unread }: { unread: number }) => {
         activeLink: ['/chat']
       },
       {
+        id: 'studio' as const,
         label: t('common:navbar.Studio'),
         icon: 'navbar/dashboardLight',
         activeIcon: 'navbar/dashboardFill',
@@ -73,6 +76,7 @@ const Navbar = ({ unread }: { unread: number }) => {
         ]
       },
       {
+        id: 'datasets' as const,
         label: t('common:navbar.Datasets'),
         icon: 'navbar/datasetLight',
         activeIcon: 'navbar/datasetFill',
@@ -80,6 +84,7 @@ const Navbar = ({ unread }: { unread: number }) => {
         activeLink: ['/dataset/list', '/dataset/detail']
       },
       {
+        id: 'account' as const,
         label: t('common:navbar.Account'),
         icon: 'navbar/userLight',
         activeIcon: 'navbar/userFill',
@@ -101,6 +106,7 @@ const Navbar = ({ unread }: { unread: number }) => {
       ...(userInfo?.username === 'root'
         ? [
             {
+              id: 'config' as const,
               label: t('common:navbar.Config'),
               icon: 'support/config/configLight',
               activeIcon: 'support/config/configFill',
@@ -111,6 +117,9 @@ const Navbar = ({ unread }: { unread: number }) => {
         : [])
     ],
     [lastChatAppId, lastPane, t, userInfo?.username]
+  );
+  const visibleNavbarList = navbarList.filter(
+    (item) => item.id === 'config' || isPrimaryNavigationVisible(item.id, feConfigs)
   );
 
   const isDashboardPage = useMemo(() => {
@@ -133,11 +142,11 @@ const Navbar = ({ unread }: { unread: number }) => {
     >
       {/* logo */}
       <Box flex={'0 0 auto'} mb={3}>
-        <MyImage w={9} h={9} src={LOGO_ICON} />
+        <MyImage w={9} h={9} src={feConfigs.presentation?.logo || LOGO_ICON} />
       </Box>
       {/* 导航列表 */}
       <Box flex={1}>
-        {navbarList.map((item) => {
+        {visibleNavbarList.map((item) => {
           const isActive = item.activeLink.includes(router.pathname);
 
           return (

@@ -7,9 +7,20 @@ export const appEnv = createEnv({
     DEFAULT_ROOT_PSW: z.string().default('123456'),
     SSE_MCP_SERVER_PROXY_ENDPOINT: UrlSchema.optional(),
 
-    SYSTEM_NAME: z.string().default('AI'),
+    SYSTEM_NAME: z.string().default('FastGPT'),
     SYSTEM_DESCRIPTION: z.string().default(''),
     SYSTEM_FAVICON: z.string().default(''),
+    SYSTEM_LOGO: z.string().default(''),
+    PRIMARY_COLOR: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/)
+      .optional(),
+    SHOW_SAAS: BoolSchema.default(true),
+    SHOW_GIT: BoolSchema.default(true),
+    SHOW_NAV_CHAT: BoolSchema.default(true),
+    SHOW_NAV_STUDIO: BoolSchema.default(true),
+    SHOW_NAV_DATASETS: BoolSchema.default(true),
+    SHOW_NAV_ACCOUNT: BoolSchema.default(true),
     CHINESE_IP_REDIRECT_URL: UrlSchema.default(''),
     PAY_FORM_URL: UrlSchema.default(''),
 

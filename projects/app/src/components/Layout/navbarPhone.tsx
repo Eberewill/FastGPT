@@ -6,16 +6,20 @@ import { useTranslation } from 'next-i18next';
 import Badge from '../Badge';
 import MyIcon from '@fastgpt/web/components/common/Icon';
 import { useUserStore } from '@/web/support/user/useUserStore';
+import { useSystemStore } from '@/web/common/system/useSystemStore';
+import { isPrimaryNavigationVisible } from '@/web/common/system/presentation';
 
 const NavbarPhone = ({ unread }: { unread: number }) => {
   const router = useRouter();
   const { userInfo } = useUserStore();
   const { t } = useTranslation();
   const { lastChatAppId, lastPane } = useChatStore();
+  const { feConfigs } = useSystemStore();
 
   const navbarList = useMemo(
     () => [
       {
+        id: 'chat' as const,
         label: t('common:navbar.Chat'),
         icon: 'core/chat/chatLight',
         activeIcon: 'core/chat/chatFill',
@@ -24,6 +28,7 @@ const NavbarPhone = ({ unread }: { unread: number }) => {
         unread: 0
       },
       {
+        id: 'studio' as const,
         label: t('common:navbar.Studio'),
         icon: 'core/app/aiLight',
         activeIcon: 'core/app/aiFill',
@@ -41,6 +46,7 @@ const NavbarPhone = ({ unread }: { unread: number }) => {
         unread: 0
       },
       {
+        id: 'datasets' as const,
         label: t('common:navbar.Datasets'),
         icon: 'core/dataset/datasetLight',
         activeIcon: 'core/dataset/datasetFill',
@@ -49,6 +55,7 @@ const NavbarPhone = ({ unread }: { unread: number }) => {
         unread: 0
       },
       {
+        id: 'account' as const,
         label: t('common:navbar.Account'),
         icon: 'support/user/userLight',
         activeIcon: 'support/user/userFill',
@@ -69,6 +76,7 @@ const NavbarPhone = ({ unread }: { unread: number }) => {
       ...(userInfo?.username === 'root'
         ? [
             {
+              id: 'config' as const,
               label: t('common:navbar.Config'),
               icon: 'support/config/configLight',
               activeIcon: 'support/config/configFill',
@@ -79,6 +87,9 @@ const NavbarPhone = ({ unread }: { unread: number }) => {
         : [])
     ],
     [lastChatAppId, lastPane, t, userInfo?.username]
+  );
+  const visibleNavbarList = navbarList.filter(
+    (item) => item.id === 'config' || isPrimaryNavigationVisible(item.id, feConfigs)
   );
 
   return (
@@ -91,7 +102,7 @@ const NavbarPhone = ({ unread }: { unread: number }) => {
         position={'relative'}
         px={4}
       >
-        {navbarList.map((item) => (
+        {visibleNavbarList.map((item) => (
           <Flex
             position={'relative'}
             key={item.link}

@@ -1,13 +1,13 @@
 # 用于开发的 docker-compose 文件:
 # - 只包含 FastGPT 的最小化运行条件
 # - 没有 FastGPT 本体
-# - 依赖服务端口映射到外层，fastgpt-plugin 使用 host network
+# - 依赖服务端口映射到外层
 #   - fastgpt-pg: 5432
 #   - fastgpt-mongo: 27017
 #   - fastgpt-redis: 6379
 #   - fastgpt-code-sandbox: 3002
 #   - fastgpt-mcp-server: 3003
-#   - fastgpt-plugin: 3004（host network，由 PORT 指定）
+#   - fastgpt-plugin: 3004
 #   - fastgpt-volume-manager: 3005
 #   - opensandbox-server: 8090
 #   - fastgpt-aiproxy: 3010
@@ -17,7 +17,7 @@
 # - 配置 opensandbox-config 的 host_ip 为宿主机 LAN IP，如 192.168.1.100
 
 # plugin auth token
-x-plugin-auth-token: &x-plugin-auth-token 'token'
+x-plugin-auth-token: &x-plugin-auth-token '${PLUGIN_TOKEN:-XHgR8zvKx1FhjHUxCKdJMNpzFUMlavM1}'
 # code sandbox token
 x-code-sandbox-token: &x-code-sandbox-token 'codesandbox'
 # volume manager auth token
@@ -248,15 +248,15 @@ services:
     image: ghcr.io/labring/fastgpt-plugin:v1.0.1
     container_name: fastgpt-plugin
     restart: always
-    network_mode: host
+    ports:
+      - 3004:3004
+    networks:
+      - fastgpt
     environment:
       <<: [*x-share-db-config, *x-log-config, *x-no-proxy-config]
       AUTH_TOKEN: *x-plugin-auth-token
       PORT: 3004
-      FASTGPT_BASE_URL: http://127.0.0.1:3000
-      MONGODB_URI: mongodb://myusername:mypassword@127.0.0.1:27017/fastgpt?authSource=admin
-      REDIS_URL: redis://default:mypassword@127.0.0.1:6379
-      STORAGE_S3_ENDPOINT: http://127.0.0.1:9000
+      FASTGPT_BASE_URL: ${FASTGPT_BASE_URL:-http://host.docker.internal:3000}
       # 工具网络请求，最大请求和响应体
       SERVICE_REQUEST_MAX_CONTENT_LENGTH: 10
       # 最大 API 请求体大小

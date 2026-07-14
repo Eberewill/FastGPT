@@ -15,6 +15,7 @@ import type { TemplateTypeSchemaType } from '@fastgpt/global/core/app/type';
 import TeamPlanStatusCard from './TeamPlanStatusCard';
 import { useUserStore } from '@/web/support/user/useUserStore';
 import type { AppTemplateListItemType } from '@fastgpt/global/openapi/core/app/template/api';
+import { shouldShowSaas } from '@/web/common/system/presentation';
 
 export enum TabEnum {
   agent = 'agent',
@@ -40,6 +41,7 @@ const DashboardContainer = ({
   const { t } = useTranslation();
   const { isPc } = useSystem();
   const { feConfigs } = useSystemStore();
+  const showSaas = shouldShowSaas(feConfigs);
   const { isOpen: isOpenSidebar, onOpen: onOpenSidebar, onClose: onCloseSidebar } = useDisclosure();
   const { userInfo } = useUserStore();
   const hasAppCreatePer = !!userInfo?.team.permission.hasAppCreatePer;
@@ -67,7 +69,7 @@ const DashboardContainer = ({
   // Template market
   const { data: templateTags = [], loading: isLoadingTemplatesTags } = useRequest(
     () =>
-      currentTab === TabEnum.app_templates && hasAppCreatePer
+      showSaas && currentTab === TabEnum.app_templates && hasAppCreatePer
         ? getTemplateTagList().then((res) => [
             {
               typeId: AppTemplateTypeEnum.recommendation,
@@ -81,17 +83,17 @@ const DashboardContainer = ({
         : Promise.resolve([]),
     {
       manual: false,
-      refreshDeps: [currentTab, hasAppCreatePer, userInfo?.team.isWecomTeam]
+      refreshDeps: [currentTab, hasAppCreatePer, showSaas, userInfo?.team.isWecomTeam]
     }
   );
   const { data: templateData, loading: isLoadingTemplates } = useRequest(
     () =>
-      currentTab === TabEnum.app_templates && hasAppCreatePer
+      showSaas && currentTab === TabEnum.app_templates && hasAppCreatePer
         ? getTemplateMarketItemList({ type: appType || 'all' })
         : Promise.resolve({ list: [], total: 0 }),
     {
       manual: false,
-      refreshDeps: [currentTab, appType, hasAppCreatePer]
+      refreshDeps: [currentTab, appType, hasAppCreatePer, showSaas]
     }
   );
   const templateList = useMemo(() => templateData?.list ?? [], [templateData?.list]);
@@ -135,94 +137,98 @@ const DashboardContainer = ({
           }
         ]
       },
-      {
-        groupId: TabEnum.skill,
-        groupAvatar: 'common/skill',
-        groupName: t('common:navbar.Skill'),
-        children: []
-      },
-      {
-        groupId: TabEnum.tool,
-        groupAvatar: 'core/app/type/plugin',
-        groupName: t('common:navbar.Tools'),
-        children: [
-          {
-            isActive: !currentType,
-            typeId: 'all',
-            typeName: t('app:type.All')
-          },
-          {
-            typeId: 'plugin',
-            typeName: t('app:toolType_workflow')
-          },
-          {
-            typeId: 'httpToolSet',
-            typeName: t('app:toolType_http')
-          },
-          {
-            typeId: 'toolSet',
-            typeName: t('app:toolType_mcp')
-          }
-        ]
-      },
-      {
-        groupId: TabEnum.system_tool,
-        groupAvatar: 'common/app',
-        groupName: t('common:system_tools'),
-        children: []
-      },
-      ...(hasAppCreatePer
+      ...(showSaas
         ? [
             {
-              groupId: TabEnum.app_templates,
-              groupAvatar: 'common/templateMarket',
-              groupName: t('common:template_market'),
-              children: [
-                ...templateTags
-                  .map((tag) => {
-                    const templates = templateList.filter((template) =>
-                      template.tags.includes(tag.typeId)
-                    );
-                    return {
-                      ...tag,
-                      templates
-                    };
-                  })
-                  .filter((tag) => tag.templates.length > 0)
-                  .map((tag, index) => ({
-                    typeId: tag.typeId,
-                    typeName: t(tag.typeName as any),
-                    isActive: index === 0 && !currentType
-                  })),
-                ...(feConfigs?.appTemplateCourse
-                  ? [
-                      {
-                        typeId: AppTemplateTypeEnum.contribute,
-                        typeName: t('common:contribute_app_template'),
-                        onClick: () => {
-                          window.open(feConfigs.appTemplateCourse);
-                        }
-                      }
-                    ]
-                  : [])
-              ]
-            }
-          ]
-        : []),
-      {
-        groupId: TabEnum.mcp_server,
-        groupAvatar: 'mcp',
-        groupName: t('common:mcp_server'),
-        children: []
-      },
-      ...(feConfigs?.isPlus
-        ? [
-            {
-              groupId: TabEnum.evaluation,
-              groupAvatar: 'kbTest',
-              groupName: t('common:app_evaluation'),
+              groupId: TabEnum.skill,
+              groupAvatar: 'common/skill',
+              groupName: t('common:navbar.Skill'),
               children: []
-            }
+            },
+            {
+              groupId: TabEnum.tool,
+              groupAvatar: 'core/app/type/plugin',
+              groupName: t('common:navbar.Tools'),
+              children: [
+                {
+                  isActive: !currentType,
+                  typeId: 'all',
+                  typeName: t('app:type.All')
+                },
+                {
+                  typeId: 'plugin',
+                  typeName: t('app:toolType_workflow')
+                },
+                {
+                  typeId: 'httpToolSet',
+                  typeName: t('app:toolType_http')
+                },
+                {
+                  typeId: 'toolSet',
+                  typeName: t('app:toolType_mcp')
+                }
+              ]
+            },
+            {
+              groupId: TabEnum.system_tool,
+              groupAvatar: 'common/app',
+              groupName: t('common:system_tools'),
+              children: []
+            },
+            ...(hasAppCreatePer
+              ? [
+                  {
+                    groupId: TabEnum.app_templates,
+                    groupAvatar: 'common/templateMarket',
+                    groupName: t('common:template_market'),
+                    children: [
+                      ...templateTags
+                        .map((tag) => {
+                          const templates = templateList.filter((template) =>
+                            template.tags.includes(tag.typeId)
+                          );
+                          return {
+                            ...tag,
+                            templates
+                          };
+                        })
+                        .filter((tag) => tag.templates.length > 0)
+                        .map((tag, index) => ({
+                          typeId: tag.typeId,
+                          typeName: t(tag.typeName as any),
+                          isActive: index === 0 && !currentType
+                        })),
+                      ...(feConfigs?.appTemplateCourse
+                        ? [
+                            {
+                              typeId: AppTemplateTypeEnum.contribute,
+                              typeName: t('common:contribute_app_template'),
+                              onClick: () => {
+                                window.open(feConfigs.appTemplateCourse);
+                              }
+                            }
+                          ]
+                        : [])
+                    ]
+                  }
+                ]
+              : []),
+            {
+              groupId: TabEnum.mcp_server,
+              groupAvatar: 'mcp',
+              groupName: t('common:mcp_server'),
+              children: []
+            },
+            ...(feConfigs?.isPlus
+              ? [
+                  {
+                    groupId: TabEnum.evaluation,
+                    groupAvatar: 'kbTest',
+                    groupName: t('common:app_evaluation'),
+                    children: []
+                  }
+                ]
+              : [])
           ]
         : [])
     ];
@@ -231,6 +237,7 @@ const DashboardContainer = ({
     feConfigs.appTemplateCourse,
     feConfigs.isPlus,
     hasAppCreatePer,
+    showSaas,
     t,
     templateList,
     templateTags
@@ -375,9 +382,11 @@ const DashboardContainer = ({
               );
             })}
           </Box>
-          <Box px={2.5}>
-            <TeamPlanStatusCard />
-          </Box>
+          {showSaas && (
+            <Box px={2.5}>
+              <TeamPlanStatusCard />
+            </Box>
+          )}
         </MyBox>
       )}
 
